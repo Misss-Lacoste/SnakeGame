@@ -4,6 +4,11 @@ import random #для еды
 
 pygame.init()
 
+pygame.mixer.init()
+pygame.mixer.music.load('music.mp3')
+pygame.mixer.music.set_volume(0.5)
+pygame.mixer.music.play(-1) 
+
 pink = (255, 204, 204)
 magenta = (255,29,206)
 green = (50, 205, 50)
@@ -15,10 +20,10 @@ gray = (227,11,93)
 dis_width = 800
 dis_height = 600
 dis=pygame.display.set_mode((dis_width, dis_height))
-pygame.display.set_caption('Margaret\'s snake 🌷🌸')
+pygame.display.set_caption('Margaret\'s snake🌸')
 clock = pygame.time.Clock()
 snake_block = 10 #укажем в переменной стандартную величину сдвига положения змейки при нажатии на клавиши
-snake_speed=15 #скорость движения змейки
+snake_speed=10 #скорость движения змейки
 font_style = pygame.font.SysFont("bahnschrift", 25)
 score_font = pygame.font.SysFont("comicsansms", 35)
 
@@ -33,6 +38,29 @@ def our_snake(snake_block, snake_list):
 def message(msg, color):
    mesg = font_style.render(msg, True, color)
    dis.blit(mesg, [dis_width / 6, dis_height / 3]) #2, 3
+
+def draw_tree(x, y):
+   pygame.draw.polygon(dis, (34, 139, 34), [(x - 10, y + 80), (x + 50, y + 80), (x + 20, y + 50)])
+   pygame.draw.polygon(dis, (34, 139, 34), [(x - 5, y + 60), (x + 45, y + 60), (x + 20, y + 30)])
+   pygame.draw.polygon(dis, (34, 139, 34), [(x, y + 40), (x + 40, y + 40), (x + 20, y + 10)])
+   pygame.draw.polygon(dis, (34, 139, 34), [(x + 5, y + 20), (x + 35, y + 20), (x + 20, y - 5)])
+   pygame.draw.polygon(dis, (34, 139, 34), [(x + 10, y + 5), (x + 30, y + 5), (x + 20, y - 15)])
+   
+   star = (255, 215, 0)
+   cx, cy = x + 20, y - 25 #центр звезды чуть выше верхушки
+   star_points = [
+       (cx, cy - 12), #верх
+       (cx + 3, cy - 4), #внутренняя правая верхняя
+       (cx + 12, cy - 4), #внешняя правая верхняя
+       (cx + 5, cy + 2), 
+       (cx + 8, cy + 11), 
+       (cx, cy + 5),
+       (cx - 8, cy + 11),
+       (cx - 5, cy + 2), 
+       (cx - 12, cy - 4), 
+       (cx - 3, cy - 4),
+   ]
+   pygame.draw.polygon(dis, star, star_points)
 
 def gameLoop(): #игровая логика в одной функции
    game_over = False #статус игры по дефолту ложь
@@ -50,8 +78,13 @@ def gameLoop(): #игровая логика в одной функции
    while not game_over:
        while game_close == True:
            dis.fill(pink)
-           message("Вы проиграли :( Нажмите Q для выхода или C для повторной игры", gray)
+           message("Вы проиграли :( но в следующий раз повезет! Q - выйти, C - новая игра!", gray)
            Your_score(Length_of_snake - 1)
+
+           tree_x = dis_width - 100
+           tree_y = dis_height - 120
+           draw_tree(tree_x, tree_y)
+           
            pygame.display.update()
            for event in pygame.event.get():
                #print(event) #выводить в терминал все произошедшие события
@@ -91,7 +124,7 @@ def gameLoop(): #игровая логика в одной функции
        snake_List.append(snake_Head)
        if len(snake_List) > Length_of_snake:
            del snake_List[0] #удаляем первый элемент в списке длины змейки, чтобы она не увеличивалась сама по себе при движениях
-       for x in snake_List[:-1]:
+       for x in snake_List[:-1]: #проверяем кроме головы(если не врезалась в себя)
            if x == snake_Head:
                game_close = True
        our_snake(snake_block, snake_List)
